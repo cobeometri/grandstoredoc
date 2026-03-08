@@ -37,7 +37,7 @@ export default function DocPage() {
 
   if (!doc) {
     return (
-      <div className="min-h-screen bg-[#141414] flex items-center justify-center">
+      <div className="min-h-screen bg-[#1d1d1d] flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-white mb-2">Not Found</h1>
           <p className="text-white/40 mb-6">
@@ -64,7 +64,7 @@ export default function DocPage() {
   if (doc.exports) tocSections.push({ id: "exports", label: "Exports" });
 
   return (
-    <div className="min-h-screen bg-[#141414]">
+    <div className="min-h-screen bg-[#1d1d1d]">
       <div className="flex">
         {/* Main Content - like Quasar's GitBook */}
         <main className="flex-1 min-w-0 max-w-4xl px-8 sm:px-12 lg:px-16 py-8">
