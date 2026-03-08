@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 import Link from "next/link";
 import type { DocItem, Framework } from "@/lib/docs-data";
 
@@ -8,43 +8,24 @@ interface ResourceCardProps {
   doc: DocItem;
 }
 
-const frameworkBadge: Record<
-  Framework,
-  { bg: string; text: string; border: string }
-> = {
-  ESX: {
-    bg: "bg-blue-500/10",
-    text: "text-blue-400",
-    border: "border-blue-500/20",
-  },
-  QB: {
-    bg: "bg-purple-500/10",
-    text: "text-purple-400",
-    border: "border-purple-500/20",
-  },
-  QBOX: {
-    bg: "bg-indigo-500/10",
-    text: "text-indigo-400",
-    border: "border-indigo-500/20",
-  },
-  STANDALONE: {
-    bg: "bg-green-500/10",
-    text: "text-green-400",
-    border: "border-green-500/20",
-  },
+const frameworkBadge: Record<Framework, string> = {
+  ESX: "bg-white/10 text-white/70",
+  QB: "bg-white/10 text-white/70",
+  QBOX: "bg-white/10 text-white/70",
+  STANDALONE: "bg-white/10 text-white/70",
 };
 
-// Generate a gradient based on the slug for visual variety
+// Generate a gradient based on slug for visual variety (like Quasar's colorful images)
 function getCardGradient(slug: string): string {
   const gradients = [
-    "from-red-950/60 via-red-900/30 to-neutral-900/80",
-    "from-blue-950/60 via-blue-900/30 to-neutral-900/80",
-    "from-purple-950/60 via-purple-900/30 to-neutral-900/80",
-    "from-amber-950/60 via-amber-900/30 to-neutral-900/80",
-    "from-emerald-950/60 via-emerald-900/30 to-neutral-900/80",
-    "from-cyan-950/60 via-cyan-900/30 to-neutral-900/80",
-    "from-rose-950/60 via-rose-900/30 to-neutral-900/80",
-    "from-indigo-950/60 via-indigo-900/30 to-neutral-900/80",
+    "from-rose-600/40 via-red-800/30 to-zinc-900",
+    "from-blue-600/40 via-indigo-800/30 to-zinc-900",
+    "from-violet-600/40 via-purple-800/30 to-zinc-900",
+    "from-amber-600/40 via-orange-800/30 to-zinc-900",
+    "from-emerald-600/40 via-teal-800/30 to-zinc-900",
+    "from-cyan-600/40 via-blue-800/30 to-zinc-900",
+    "from-pink-600/40 via-rose-800/30 to-zinc-900",
+    "from-fuchsia-600/40 via-purple-800/30 to-zinc-900",
   ];
   let hash = 0;
   for (let i = 0; i < slug.length; i++) {
@@ -58,46 +39,48 @@ export function ResourceCard({ doc }: ResourceCardProps) {
 
   return (
     <Link href={`/docs/${doc.slug}`}>
-      <div className="group glass-card rounded-xl overflow-hidden transition-all duration-300 hover:scale-[1.02] cursor-pointer">
-        {/* Image/Banner Area */}
+      <div className="group rounded-xl overflow-hidden bg-[#1e1e1e] border border-white/[0.06] hover:border-white/[0.12] transition-all duration-300 cursor-pointer">
+        {/* Image Area - tall like Quasar */}
         <div
-          className={`relative h-40 bg-gradient-to-br ${gradient} flex items-center justify-center overflow-hidden`}
+          className={`relative h-[180px] bg-gradient-to-br ${gradient} flex items-center justify-center overflow-hidden`}
         >
-          {/* Large icon in center */}
-          <span className="text-6xl opacity-30 group-hover:opacity-50 group-hover:scale-110 transition-all duration-500">
+          {/* Large icon as placeholder for actual product image */}
+          <span className="text-7xl opacity-40 group-hover:opacity-60 group-hover:scale-110 transition-all duration-500 select-none">
             {doc.icon}
           </span>
 
-          {/* Decorative elements */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-transparent to-transparent" />
-
-          {/* Heart/favorite icon (decorative, like Quasar) */}
+          {/* Heart icons like Quasar */}
+          <div className="absolute top-3 left-3">
+            <Heart className="h-4 w-4 text-white/30 fill-white/10" />
+          </div>
           <div className="absolute top-3 right-3">
-            <Heart className="h-4 w-4 text-white/20 group-hover:text-red-400/50 transition-colors" />
+            <Heart className="h-4 w-4 text-white/30" />
           </div>
         </div>
 
-        {/* Content */}
-        <div className="p-4">
+        {/* Content - matching Quasar's card layout */}
+        <div className="p-4 pb-5">
+          {/* Icon + Title */}
           <div className="flex items-center gap-2 mb-2">
-            <span className="text-lg">{doc.icon}</span>
-            <h3 className="text-sm font-bold text-white group-hover:text-red-400 transition-colors truncate">
+            <span className="text-[16px]">{doc.icon}</span>
+            <h3 className="text-[15px] font-semibold text-white group-hover:text-white/90 transition-colors">
               {doc.title}
             </h3>
           </div>
 
-          <p className="text-xs text-white/40 line-clamp-2 leading-relaxed mb-3 min-h-[2.5rem]">
+          {/* Description */}
+          <p className="text-[13px] text-white/45 leading-relaxed line-clamp-3 mb-4 min-h-[3.5rem]">
             {doc.description}
           </p>
 
-          {/* Framework badges */}
+          {/* Framework badges - bottom, like Quasar */}
           <div className="flex flex-wrap gap-1.5">
             {doc.frameworks.map((fw) => (
               <span
                 key={fw}
-                className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-bold ${frameworkBadge[fw].bg} ${frameworkBadge[fw].text} ${frameworkBadge[fw].border}`}
+                className={`inline-flex items-center rounded-md px-2.5 py-1 text-[11px] font-semibold ${frameworkBadge[fw]} border border-white/[0.08]`}
               >
-                {fw}
+                {fw === "QB" ? "QBCORE" : fw}
               </span>
             ))}
           </div>
