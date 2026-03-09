@@ -10,8 +10,8 @@ export default function DocsHome() {
       <Header />
 
       {/* Cards Grid - 3 columns like Quasar */}
-      <main className="px-6 pb-16">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <main className="px-8 pb-16">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {docsData.map((doc) => (
             <ResourceCard key={doc.slug} doc={doc} />
           ))}

@@ -32,10 +32,10 @@ export function ResourceCard({ doc }: ResourceCardProps) {
 
   return (
     <Link href={`/docs/${doc.slug}`}>
-      <div className="group rounded-2xl overflow-hidden bg-[#232323] border border-white/[0.06] hover:border-white/[0.15] transition-all duration-300 cursor-pointer">
+      <div className="group rounded-xl overflow-hidden bg-[#232323] border border-white/[0.06] hover:border-white/[0.15] transition-all duration-300 cursor-pointer">
         {/* Image Area */}
         <div
-          className={`relative h-[200px] bg-gradient-to-br ${gradient} flex items-center justify-center overflow-hidden`}
+          className={`relative h-[260px] bg-gradient-to-br ${gradient} flex items-center justify-center overflow-hidden`}
         >
           {/* Large icon as placeholder */}
           <span className="text-8xl opacity-30 group-hover:opacity-50 group-hover:scale-110 transition-all duration-500 select-none">
@@ -71,7 +71,7 @@ export function ResourceCard({ doc }: ResourceCardProps) {
             {doc.frameworks.map((fw) => (
               <span
                 key={fw}
-                className="inline-flex items-center rounded-md px-2.5 py-1 text-[12px] font-medium bg-white/[0.06] text-white/60 border border-white/[0.06]"
+                className="inline-flex items-center rounded px-2 py-1 text-[14px] font-normal bg-[#252d31] text-[#f6ffff] leading-[20px]"
               >
                 {fw === "QB" ? "QBCORE" : fw}
               </span>

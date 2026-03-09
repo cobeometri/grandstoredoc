@@ -14,11 +14,8 @@
   --color-text-muted: rgba(255, 255, 255, 0.4);
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* Tailwind v4 preflight handles * reset inside layers.
+   Do NOT add unlayered * reset here as it overrides Tailwind utilities. */
 
 body {
   background: #1d1d1d;
