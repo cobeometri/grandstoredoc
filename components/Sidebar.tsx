@@ -13,6 +13,14 @@ const subPages = [
   { slug: "commands-exports", label: "Commands & Exports" },
 ];
 
+// Determine the active sub-page from pathname
+function getActiveSubPage(pathname: string, docSlug: string): string | null {
+  const base = `/docs/${docSlug}`;
+  if (pathname === `${base}/installation`) return "installation";
+  if (pathname === base) return null; // overview page
+  return null;
+}
+
 export function Sidebar() {
   const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState("");
@@ -35,17 +43,14 @@ export function Sidebar() {
     <aside className="hidden lg:flex flex-col w-[288px] shrink-0 border-r border-white/[0.08] bg-[#1d1d1d] h-screen sticky top-0">
       {/* Logo */}
       <div className="px-4 pt-4 pb-4">
-        <Link href="/" className="flex items-center gap-2.5">
+        <Link href="/" className="flex items-center">
           <Image
             src="/logostore.webp"
             alt="Grand Store"
-            width={28}
-            height={28}
-            className="h-7 w-7 rounded-md"
+            width={140}
+            height={36}
+            className="h-9 w-auto rounded-md"
           />
-          <span className="text-[15px] font-semibold text-white/90">
-            Grand Store Docs
-          </span>
         </Link>
       </div>
 
@@ -100,7 +105,7 @@ export function Sidebar() {
 
         {/* Section Header */}
         <div className="px-3 pt-3 pb-2">
-          <span className="text-[12px] font-bold text-white/40 uppercase tracking-wider">
+          <span className="text-[12px] font-semibold text-[#feffff] uppercase tracking-[0.3px]">
             Scripts
           </span>
         </div>
@@ -110,6 +115,7 @@ export function Sidebar() {
           {filteredDocs.map((doc) => {
             const isActive = activeSlug === doc.slug;
             const isExpanded = isActive;
+            const isOnOverview = pathname === `/docs/${doc.slug}`;
 
             return (
               <div key={doc.slug}>
@@ -117,9 +123,11 @@ export function Sidebar() {
                 <Link
                   href={`/docs/${doc.slug}`}
                   className={`flex items-center justify-between px-3 py-[7px] rounded-lg text-[14px] transition-colors group ${
-                    isActive
-                      ? "text-white font-medium"
-                      : "text-white/55 hover:text-white/75 hover:bg-white/[0.04]"
+                    isOnOverview
+                      ? "bg-[#252d31] text-[#14adde] font-medium"
+                      : isActive
+                        ? "text-white font-medium"
+                        : "text-white/64 hover:text-white/80 hover:bg-white/[0.04]"
                   }`}
                 >
                   <span className="flex items-center gap-2.5 truncate">
@@ -137,13 +145,18 @@ export function Sidebar() {
                 {isExpanded && (
                   <div className="ml-[26px] pl-3 border-l border-white/[0.08] mt-[2px] mb-2 space-y-[1px]">
                     {subPages.map((sub) => {
-                      const isSubActive =
-                        sub.slug === "installation" &&
-                        pathname === `/docs/${doc.slug}`;
+                      const activeSubPage = getActiveSubPage(pathname, doc.slug);
+                      const isSubActive = sub.slug === "installation"
+                        ? pathname === `/docs/${doc.slug}/installation`
+                        : false;
+                      // For installation, link to actual page; others link to hash on installation page
+                      const href = sub.slug === "installation"
+                        ? `/docs/${doc.slug}/installation`
+                        : `/docs/${doc.slug}/installation#${sub.slug}`;
                       return (
-                        <a
+                        <Link
                           key={sub.slug}
-                          href={`/docs/${doc.slug}#${sub.slug}`}
+                          href={href}
                           className={`block px-3 py-[6px] rounded-lg text-[13px] transition-colors ${
                             isSubActive
                               ? "bg-[#252d31] text-[#14adde] font-medium"
@@ -151,7 +164,7 @@ export function Sidebar() {
                           }`}
                         >
                           {sub.label}
-                        </a>
+                        </Link>
                       );
                     })}
                   </div>

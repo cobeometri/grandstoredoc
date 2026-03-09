@@ -2,35 +2,10 @@
 
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Copy, Check, ChevronRight } from "lucide-react";
-import { getDocBySlug } from "@/lib/docs-data";
-import { useState } from "react";
+import { ArrowLeft, ChevronRight, ChevronLeft } from "lucide-react";
+import { getDocBySlug, docsData } from "@/lib/docs-data";
 
-function CopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  return (
-    <button
-      onClick={handleCopy}
-      className="absolute top-3 right-3 p-1.5 rounded-md bg-white/5 hover:bg-white/10 text-white/30 hover:text-white/60 transition-all"
-      title="Copy to clipboard"
-    >
-      {copied ? (
-        <Check className="h-3.5 w-3.5 text-green-400" />
-      ) : (
-        <Copy className="h-3.5 w-3.5" />
-      )}
-    </button>
-  );
-}
-
-export default function DocPage() {
+export default function DocOverviewPage() {
   const params = useParams();
   const slug = params.slug as string;
   const doc = getDocBySlug(slug);
@@ -55,194 +30,137 @@ export default function DocPage() {
     );
   }
 
-  // Build TOC sections
-  const tocSections: { id: string; label: string }[] = [];
-  if (doc.installation) tocSections.push({ id: "installation", label: "Installation" });
-  if (doc.config) tocSections.push({ id: "configuration", label: "Configuration" });
-  if (doc.features) tocSections.push({ id: "features", label: "Features" });
-  if (doc.commands) tocSections.push({ id: "commands", label: "Commands & Exports" });
-  if (doc.exports) tocSections.push({ id: "exports", label: "Exports" });
+  // Find previous and next scripts
+  const currentIndex = docsData.findIndex((d) => d.slug === slug);
+  const prevDoc = currentIndex > 0 ? docsData[currentIndex - 1] : null;
+  const nextDoc =
+    currentIndex < docsData.length - 1 ? docsData[currentIndex + 1] : null;
+
+  // YouTube embed URL (convert watch URL to embed URL)
+  const getEmbedUrl = (url: string) => {
+    const match = url.match(
+      /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&?]+)/
+    );
+    return match ? `https://www.youtube.com/embed/${match[1]}` : url;
+  };
 
   return (
     <div className="min-h-screen bg-[#1d1d1d]">
       <div className="flex">
-        {/* Main Content - like Quasar's GitBook */}
-        <main className="flex-1 min-w-0 max-w-4xl px-8 sm:px-12 lg:px-16 py-8">
-          {/* Breadcrumb - like Quasar */}
-          <nav className="flex items-center gap-1.5 text-[13px] text-white/30 mb-8">
-            <span className="uppercase tracking-wider font-medium text-white/40">
-              Scripts
-            </span>
-            <ChevronRight className="h-3 w-3" />
-            <span className="flex items-center gap-1.5 uppercase tracking-wider font-medium text-white/40">
-              {doc.icon} {doc.title}
-            </span>
+        {/* Main Content */}
+        <main className="flex-1 min-w-0 max-w-[1536px] p-8">
+          {/* Breadcrumb */}
+          <nav className="mb-1">
+            <ol className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.3px] text-[#bdc1c3]">
+              <li>
+                <Link href="/" className="hover:text-white transition-colors">
+                  Scripts
+                </Link>
+              </li>
+            </ol>
           </nav>
 
-          {/* Title - like Quasar's Installation page */}
-          <h1 className="text-[32px] sm:text-[38px] font-bold text-white leading-tight mb-6">
-            Installation
+          {/* Title */}
+          <h1 className="flex items-center gap-3 text-[36px] font-bold text-[#feffff] leading-[45px] mb-6">
+            <span className="text-[28px]">{doc.icon}</span>
+            {doc.title}
           </h1>
 
-          {/* Description */}
-          <p className="text-[15px] text-white/55 leading-[1.8] mb-8 max-w-[700px]">
-            {doc.description}
-            {doc.frameworks.length > 0 &&
-              ` Compatible with ${doc.frameworks.join(", ")}.`}
-          </p>
-
-          {/* Installation Section */}
-          {doc.installation && doc.installation.length > 0 && (
-            <section id="installation" className="mb-12">
-              <h2 className="text-[22px] font-bold text-white mb-4 pb-3 border-b border-white/[0.06]">
-                Download Script
-              </h2>
-              <p className="text-[15px] text-white/50 leading-[1.8] mb-5">
-                To download the assets needed for this script, you must access
-                the official Cfx.re portal, where all assets purchased through
-                Tebex are managed.
-              </p>
-              <ol className="list-decimal pl-6 space-y-2.5 text-[15px] text-white/55 leading-[1.7]">
-                {doc.installation.map((step, i) => (
-                  <li key={i}>{step}</li>
-                ))}
-              </ol>
-            </section>
-          )}
-
-          {/* Configuration Section */}
-          {doc.config && (
-            <section id="configuration" className="mb-12">
-              <h2 className="text-[22px] font-bold text-white mb-4 pb-3 border-b border-white/[0.06]">
-                Configuration
-              </h2>
-              <p className="text-[15px] text-white/50 leading-[1.8] mb-5">
-                Configure the script to match your server&apos;s framework and
-                preferences. Below is the default configuration:
-              </p>
-              <div className="relative rounded-lg bg-[#0d0d0d] border border-white/[0.06] overflow-x-auto">
-                <CopyButton text={doc.config} />
-                <pre className="p-5 text-[13px] text-white/60 font-mono leading-[1.7]">
-                  <code>{doc.config}</code>
-                </pre>
+          {/* Video Embed Section */}
+          {doc.videoUrl ? (
+            <div className="mb-8">
+              <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-black/50 border border-white/[0.06]">
+                <iframe
+                  src={getEmbedUrl(doc.videoUrl)}
+                  title={`${doc.title} - Preview`}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  className="absolute inset-0 w-full h-full"
+                />
               </div>
-            </section>
-          )}
-
-          {/* Features Section */}
-          {doc.features && doc.features.length > 0 && (
-            <section id="features" className="mb-12">
-              <h2 className="text-[22px] font-bold text-white mb-4 pb-3 border-b border-white/[0.06]">
-                Features
-              </h2>
-              <ul className="space-y-2 text-[15px] text-white/55 leading-[1.7]">
-                {doc.features.map((feature, i) => (
-                  <li key={i} className="flex items-start gap-2.5">
-                    <span className="text-red-400 mt-1 shrink-0">•</span>
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {/* Commands Section */}
-          {doc.commands && doc.commands.length > 0 && (
-            <section id="commands" className="mb-12">
-              <h2 className="text-[22px] font-bold text-white mb-4 pb-3 border-b border-white/[0.06]">
-                Commands & Exports
-              </h2>
-              <div className="rounded-lg border border-white/[0.06] overflow-hidden">
-                <table className="w-full">
-                  <thead>
-                    <tr className="bg-white/[0.02]">
-                      <th className="text-left px-5 py-3 text-[13px] font-semibold text-white/50 border-b border-white/[0.06]">
-                        Command
-                      </th>
-                      <th className="text-left px-5 py-3 text-[13px] font-semibold text-white/50 border-b border-white/[0.06]">
-                        Description
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {doc.commands.map((cmd, i) => (
-                      <tr
-                        key={i}
-                        className="border-b border-white/[0.04] last:border-0"
-                      >
-                        <td className="px-5 py-3">
-                          <code className="text-[13px] bg-white/[0.06] px-2 py-0.5 rounded text-red-400/80 font-mono">
-                            {cmd.command}
-                          </code>
-                        </td>
-                        <td className="px-5 py-3 text-[14px] text-white/45">
-                          {cmd.description}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+            </div>
+          ) : (
+            /* Placeholder when no video */
+            <div className="mb-8">
+              <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-gradient-to-br from-red-900/30 via-zinc-900 to-zinc-900 border border-white/[0.06] flex items-center justify-center">
+                <div className="text-center">
+                  <span className="text-8xl opacity-30 block mb-4">
+                    {doc.icon}
+                  </span>
+                  <p className="text-white/20 text-[14px]">
+                    Preview coming soon
+                  </p>
+                </div>
               </div>
-            </section>
+            </div>
           )}
 
-          {/* Exports Section */}
-          {doc.exports && doc.exports.length > 0 && (
-            <section id="exports" className="mb-12">
-              <h2 className="text-[22px] font-bold text-white mb-4 pb-3 border-b border-white/[0.06]">
-                Exports
-              </h2>
-              <div className="space-y-5">
-                {doc.exports.map((exp, i) => (
-                  <div key={i}>
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <code className="text-[14px] font-mono font-semibold text-red-400">
-                        {exp.name}
-                      </code>
-                      {exp.params && (
-                        <code className="text-[12px] font-mono text-white/30">
-                          ({exp.params})
-                        </code>
-                      )}
-                    </div>
-                    <p className="text-[14px] text-white/45 mb-2">
-                      {exp.description}
-                    </p>
-                    {exp.params && (
-                      <div className="relative rounded-lg bg-[#0d0d0d] border border-white/[0.06]">
-                        <CopyButton
-                          text={`exports['grand-${doc.slug}']:${exp.name}(${exp.params})`}
-                        />
-                        <pre className="p-4 text-[12px] text-white/40 font-mono">
-                          <code>{`exports['grand-${doc.slug}']:${exp.name}(${exp.params})`}</code>
-                        </pre>
-                      </div>
-                    )}
+          {/* Gallery Thumbnails */}
+          {doc.galleryImages && doc.galleryImages.length > 0 && (
+            <div className="mb-8 flex gap-3 overflow-x-auto pb-2 scrollbar-thin">
+              {doc.galleryImages.map((img, i) => (
+                <div
+                  key={i}
+                  className="shrink-0 w-[120px] h-[68px] rounded-md overflow-hidden bg-white/[0.04] border border-white/[0.06]"
+                >
+                  <img
+                    src={img}
+                    alt={`${doc.title} screenshot ${i + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Previous / Next Navigation - like Quasar's GitBook */}
+          <div className="border-t border-white/[0.06] pt-6 mt-4">
+            <div className="flex items-center justify-between">
+              {/* Previous */}
+              {prevDoc ? (
+                <Link
+                  href={`/docs/${prevDoc.slug}`}
+                  className="group flex items-center gap-3 text-white/40 hover:text-white/70 transition-colors"
+                >
+                  <ChevronLeft className="h-5 w-5 text-white/20 group-hover:text-white/40 transition-colors" />
+                  <div className="flex flex-col">
+                    <span className="text-[12px] text-white/30">Previous</span>
+                    <span className="text-[14px] font-medium text-[#feffff] group-hover:text-white">
+                      {prevDoc.title}
+                    </span>
                   </div>
-                ))}
-              </div>
-            </section>
-          )}
-        </main>
+                </Link>
+              ) : (
+                <Link
+                  href="/"
+                  className="group flex items-center gap-3 text-white/40 hover:text-white/70 transition-colors"
+                >
+                  <ChevronLeft className="h-5 w-5 text-white/20 group-hover:text-white/40 transition-colors" />
+                  <div className="flex flex-col">
+                    <span className="text-[12px] text-white/30">Previous</span>
+                    <span className="text-[14px] font-medium text-[#feffff] group-hover:text-white">
+                      Grand Portal
+                    </span>
+                  </div>
+                </Link>
+              )}
 
-        {/* Right TOC Sidebar - like Quasar's GitBook */}
-        <aside className="hidden xl:block w-[220px] shrink-0 sticky top-0 h-screen pt-8 pr-6">
-          <div className="space-y-1">
-            {tocSections.map((section, i) => (
-              <a
-                key={section.id}
-                href={`#${section.id}`}
-                className={`block text-[13px] py-1 transition-colors ${
-                  i === 0
-                    ? "text-red-400 font-medium"
-                    : "text-white/30 hover:text-white/50"
-                }`}
+              {/* Next */}
+              <Link
+                href={`/docs/${slug}/installation`}
+                className="group flex items-center gap-3 text-white/40 hover:text-white/70 transition-colors"
               >
-                {section.label}
-              </a>
-            ))}
+                <div className="flex flex-col items-end">
+                  <span className="text-[12px] text-white/30">Next</span>
+                  <span className="text-[14px] font-medium text-[#feffff] group-hover:text-white">
+                    Installation
+                  </span>
+                </div>
+                <ChevronRight className="h-5 w-5 text-white/20 group-hover:text-white/40 transition-colors" />
+              </Link>
+            </div>
           </div>
-        </aside>
+        </main>
       </div>
     </div>
   );

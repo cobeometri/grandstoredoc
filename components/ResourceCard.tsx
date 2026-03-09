@@ -32,10 +32,10 @@ export function ResourceCard({ doc }: ResourceCardProps) {
 
   return (
     <Link href={`/docs/${doc.slug}`}>
-      <div className="group rounded-xl overflow-hidden bg-[#232323] border border-white/[0.06] hover:border-white/[0.15] transition-all duration-300 cursor-pointer">
-        {/* Image Area */}
+      <div className="group rounded-xl overflow-hidden bg-[#1d1d1d] transition-all duration-300 cursor-pointer">
+        {/* Image Area - 16:9 aspect ratio like Quasar */}
         <div
-          className={`relative h-[260px] bg-gradient-to-br ${gradient} flex items-center justify-center overflow-hidden`}
+          className={`relative aspect-video bg-gradient-to-br ${gradient} flex items-center justify-center overflow-hidden`}
         >
           {/* Large icon as placeholder */}
           <span className="text-8xl opacity-30 group-hover:opacity-50 group-hover:scale-110 transition-all duration-500 select-none">
@@ -51,23 +51,21 @@ export function ResourceCard({ doc }: ResourceCardProps) {
           </div>
         </div>
 
-        {/* Content */}
-        <div className="p-5 pb-5">
-          {/* Icon + Title */}
-          <div className="flex items-center gap-2.5 mb-2">
-            <span className="text-[17px]">{doc.icon}</span>
-            <h3 className="text-[16px] font-semibold text-white group-hover:text-white/90 transition-colors">
-              {doc.title}
-            </h3>
-          </div>
+        {/* Content - flex column, gap 12px, padding 16px */}
+        <div className="flex flex-col gap-3 p-4">
+          {/* Title */}
+          <h4 className="flex items-center gap-2 text-[20px] font-semibold text-[#feffff] leading-[28px] group-hover:text-white/90 transition-colors">
+            <span className="text-[16px] leading-none">{doc.icon}</span>
+            {doc.title}
+          </h4>
 
           {/* Description */}
-          <p className="text-[14px] text-white/50 leading-relaxed line-clamp-3 mb-5 min-h-[3.5rem]">
+          <p className="text-[14px] font-normal text-[#feffff] leading-[21px] line-clamp-3">
             {doc.description}
           </p>
 
           {/* Framework badges */}
-          <div className="flex flex-wrap gap-2">
+          <div className="inline-flex flex-wrap gap-2">
             {doc.frameworks.map((fw) => (
               <span
                 key={fw}

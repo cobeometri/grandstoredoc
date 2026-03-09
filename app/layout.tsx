@@ -19,7 +19,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased">
-        <div className="flex min-h-screen">
+        <div className="flex min-h-screen max-w-[1800px] mx-auto">
           <Sidebar />
           <div className="flex-1 min-w-0">{children}</div>
         </div>

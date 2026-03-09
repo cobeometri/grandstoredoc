@@ -8,6 +8,8 @@ export interface DocItem {
   frameworks: Framework[];
   icon: string;
   image?: string;
+  videoUrl?: string;
+  galleryImages?: string[];
   features?: string[];
   installation?: string[];
   commands?: { command: string; description: string }[];
